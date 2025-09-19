@@ -1,23 +1,23 @@
 from bayespy.nodes import Beta
+from bayespy.nodes import Bernoulli
 import bayespy as bp
 
-# SOLO con Beta - MÁS SIMPLE
+# EJEMPLO MUY SIMPLE CON BAYESPY
 
-# Crear Beta con prior
-theta = Beta([1, 1])
+# 1. Crear el prior (nuestra creencia inicial)
+theta = Beta([1, 1])  # Beta(alpha=1, beta=1)
 
-# Actualizar manualmente (simulando datos)
-# Después de ver 1 éxito: alpha = 1 + 1 = 2, beta = 1 + 0 = 1
-theta.parameters[0][0] = 2  # alpha
-theta.parameters[1][0] = 1  # beta
+# 2. Crear UNA sola observación
+obs = Bernoulli(theta)
 
-# Forzar actualización
-engine = bp.inference.VB(theta)
-engine.update(repeat=1)
+# 3. Observar un éxito (1)
+obs.observe(1)
 
-# Calcular probabilidad
-alpha = theta.parameters[0][0]
-beta = theta.parameters[1][0]
-prob = alpha / (alpha + beta)
+# 4. Hacer la inferencia (actualizar creencias)
+Q = bp.inference.VB(theta, obs)
+Q.update(repeat=10)
 
-print(f"Probabilidad: {prob:.3f}")
+# 5. Obtener la probabilidad
+prob = theta.get_moments()[0]
+print(f"Probabilidad después de un éxito: {prob}")
+
