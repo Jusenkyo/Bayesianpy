@@ -1,26 +1,23 @@
-import numpy as np
+from bayespy.nodes import Beta
+import bayespy as bp
 
-# SIMULACIÓN MANUAL DEL TEOREMA DE BAYES
-# ¡Sin necesidad de bibliotecas complejas!
+# SOLO con Beta - MÁS SIMPLE
 
-print("=== TEOREMA DE BAYES SUPER SIMPLE ===")
+# Crear Beta con prior
+theta = Beta([1, 1])
 
-# PRIOR: Creencia inicial (Beta(1,1) = uniforme)
-alpha = 1
-beta = 1
-print(f"Prior: Beta({alpha}, {beta})")
+# Actualizar manualmente (simulando datos)
+# Después de ver 1 éxito: alpha = 1 + 1 = 2, beta = 1 + 0 = 1
+theta.parameters[0][0] = 2  # alpha
+theta.parameters[1][0] = 1  # beta
 
-# DATOS que observamos
-datos = [1, 0, 1, 1, 0]  # 3 éxitos, 2 fracasos
+# Forzar actualización
+engine = bp.inference.VB(theta)
+engine.update(repeat=1)
 
-# ACTUALIZACIÓN BAYESIANA MANUAL
-for i, dato in enumerate(datos):
-    if dato == 1:  # éxito
-        alpha += 1
-    else:  # fracaso
-        beta += 1
-    
-    probabilidad = alpha / (alpha + beta)
-    print(f"Después del dato {i+1} ({dato}): Beta({alpha}, {beta}) = {probabilidad:.3f}")
+# Calcular probabilidad
+alpha = theta.parameters[0][0]
+beta = theta.parameters[1][0]
+prob = alpha / (alpha + beta)
 
-print(f"\nResultado final: Probabilidad = {probabilidad:.3f}")
+print(f"Probabilidad: {prob:.3f}")
